@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>МХБ Топ 10</title>
+<meta name="claude:search" content="Монголын хөрөнгийн биржийн зах зээлийн үнэлгээгээр тэргүүлэх 10 хувьцааны жагсаалт. Хувьцаа нэмж, хасах боломжтой хар цагаан уусалттай апп. Ханшийн хянах жагсаалт (stock watchlist).">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:16px -apple-system,system-ui,sans-serif;color:#fff;min-height:100vh;background:#000 linear-gradient(180deg,#000 0,#1c1c1c 35%,#6e6e6e 75%,#d9d9d9 100%) fixed;padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 32px)}
+main{max-width:520px;margin:auto}
+h1{font-size:28px;letter-spacing:-.5px}
+.sub{color:#aaa;font-size:13px;margin:4px 0 16px}
+li{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px;padding:12px;border-radius:14px;background:linear-gradient(110deg,#000,#2b2b2b);border:1px solid #444}
+.n{width:20px;color:#888;font-size:13px}
+.i{flex:1;min-width:0}
+.i a{color:#fff;font-weight:700;text-decoration:none}
+.i div{color:#aaa;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p{text-align:right;line-height:1.5;font-weight:600;font-variant-numeric:tabular-nums}
+.p div{color:#999;font-size:12px;font-weight:400}
+button,select,input{font:inherit;font-size:16px;border-radius:10px;border:1px solid #555;background:#000;color:#fff;padding:10px;min-height:44px}
+button{cursor:pointer}
+.x{border:0;background:none;color:#999;font-size:22px;min-width:36px;padding:0}
+.g{width:100%;display:grid;grid-template-columns:repeat(2,1fr);gap:4px 16px;font-size:13px;font-variant-numeric:tabular-nums;border-top:1px solid #444;padding-top:8px}
+.g span{display:flex;justify-content:space-between;color:#999}
+.g b{color:#fff;font-weight:500}
+.p .up,.p .dn{display:inline-block;border-radius:6px;padding:1px 6px;margin-top:2px;font-weight:600}
+.p .up{background:#fff;color:#000}
+.p .dn{border:1px solid #888;color:#ddd}
+.mk{background:#000;border:1px solid #777;border-radius:14px;padding:12px;margin-bottom:12px;font-size:13px;color:#bbb}
+.mk b{display:block;color:#fff;font-size:16px;margin-bottom:4px}
+.o{width:100%;font-size:12px;color:#aaa;display:grid;gap:4px}
+.o div{display:flex;justify-content:space-between;gap:8px}
+.bar{height:6px;border-radius:3px;background:#444;overflow:hidden}
+.bar i{display:block;height:100%;background:#fff}
+.st{color:#fff;border:1px solid #666;border-radius:6px;padding:0 6px}
+.note{font-size:12px;color:#000;background:#ddd;border-radius:10px;padding:8px;margin-top:4px}
+.box{background:#000;border-radius:16px;padding:14px;margin-top:16px;border:1px solid #444;display:grid;gap:8px}
+.w{background:linear-gradient(90deg,#fff,#bbb);color:#000;font-weight:600;border:0}
+details summary{cursor:pointer;color:#bbb;padding:6px 0}
+details form{display:grid;gap:8px;margin-top:8px}
+.i a{cursor:pointer}
+li{cursor:pointer}
+.i a::after{content:" ›";color:#888}
+#detail .box{margin-top:12px}
+#detail h2{font-size:22px}
+#detail small{color:#aaa}
+#back{margin-bottom:12px}
+.rg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.rg button{font-size:13px;padding:8px 2px}
+.rg button[aria-pressed="true"]{background:#fff;color:#000;font-weight:700}
+#chg{font-size:20px;font-weight:700}
+#chart{width:100%;height:auto;display:block;touch-action:pan-y}
+#chart text{fill:#aaa;font-size:11px}
+[hidden]{display:none!important}
+main{transition:filter .6s ease-out,opacity .6s ease-out}
+body.blur main{filter:blur(9px);opacity:.75}
+body.locked main{visibility:hidden}
+#lock{position:fixed;inset:0;z-index:9;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+#unlock{min-width:220px}
+#lmsg{color:#aaa;font-size:13px;min-height:2.6em}
+</style>
+</head>
+<body>
+<canvas id="intro" aria-hidden="true" style="position:fixed;left:0;top:0;width:100%;height:100%;z-index:10;background:#000"></canvas>
+<script>
+// Opening animation: a chessboard ring travels from the centre to the edges and uncovers the app.
+(()=>{
+  const c=document.getElementById("intro");
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){c.remove();return}
+  const w=innerWidth,h=innerHeight,k=Math.min(devicePixelRatio||1,2),g=c.getContext("2d");
+  c.width=w*k;c.height=h*k;g.scale(k,k);
+  const T=w/32,cx=w/2,cy=h/2,BAND=w*.45,MAX=Math.hypot(cx,cy)+BAND+T,DUR=1800,nx=Math.ceil(cx/T)+1,ny=Math.ceil(cy/T)+1;
+  document.body.classList.add("blur");
+  const done=()=>{c.remove();document.body.classList.remove("blur")};
+  let t0;
+  function frame(now){
+    if(!t0)t0=now;
+    const t=(now-t0)/DUR;
+    if(t>=1)return done();
+    const r=MAX*(t<.5?2*t*t:1-2*(1-t)*(1-t));
+    c.style.background="none";
+    g.clearRect(0,0,w,h);
+    for(let i=-nx;i<nx;i++)for(let j=-ny;j<ny;j++){
+      const x=cx+(i+.5)*T,y=cy+(j+.5)*T,p=(r-Math.hypot(x-cx,y-cy))/BAND;
+      if(p>=1)continue;
+      let size=T+1,v=0;
+      if(p>0){
+        if((i+j)&1)v=0;else v=Math.round(255*Math.min(1,p/.25));
+        if(p>.4)size=(T+1)*(1-(p-.4)/.6);
+      }
+      g.fillStyle="rgb("+v+","+v+","+v+")";
+      g.fillRect(x-size/2,y-size/2,size,size);
+    }
+    requestAnimationFrame(frame);
+  }
+  c.onclick=done;
+  setTimeout(done,DUR+1500);
+  requestAnimationFrame(frame);
+})();
+</script>
+<div id="lock" hidden>
+<h2>🔒 МХБ Топ 10</h2>
+<button class="w" id="unlock">Face ID-гаар нээх</button>
+<p id="lmsg" aria-live="polite"></p>
+</div>
+<main>
+<div id="home">
+<h1>МХБ Топ 10</h1>
+<p class="sub">Хувьцаан дээр дарж график үзнэ. Эх сурвалж: <a style="color:#ddd" href="https://mse.mn/mse-index">mse.mn</a> · 2026-12-23-ны 18:59-ийн арилжааны дүн. Автоматаар шинэчлэгдэхгүй.</p>
+<div class="mk" aria-live="polite"><b id="state"></b><div id="next"></div><div id="left"></div></div>
+<ul id="list"></ul>
+<p class="note">Захиалгын харьцаа нь 12/23-ны эцсийн захиалгын тоо ширхэг. Энэ нь ханшийн таамаг биш, авах зарах зөвлөгөө биш. 2027 оны билгийн тооллын амралтын өдрүүдийг тооцоогүй.</p>
+<div class="box">
+<select id="pick" aria-label="Нэмэх хувьцаа"></select>
+<button class="w" id="add">+ Нэмэх</button>
+<details><summary>Жагсаалтад байхгүй хувьцаа оруулах</summary>
+<form id="own">
+<input id="sym" placeholder="Симбол" required maxlength="8">
+<input id="name" placeholder="Компанийн нэр" maxlength="60">
+<input id="price" placeholder="Ханш ₮" inputmode="decimal" required>
+<button>Оруулах</button>
+</form></details>
+<button id="faceid">Face ID хамгаалалт асаах</button>
+<small id="fmsg" style="color:#aaa"></small>
+<button id="reset">Анхны топ 10 руу буцаах</button>
+</div>
+</div>
+<div id="detail" hidden>
+<button id="back">← Буцах</button>
+<h2 id="dt"></h2><small id="dn"></small>
+<div class="box">
+<div class="rg" id="rg"></div>
+<div id="chg"></div>
+<small id="per"></small>
+<svg id="chart" viewBox="0 0 340 220" role="img" aria-label="Ханшийн график"></svg>
+<small id="info"></small>
+</div>
+<p class="note">Өдрийн хаалтын ханшаар зурсан (эх сурвалж: open.mse.mn, 12/23 хүртэл). Ногдол ашгийн тохируулга хийгээгүй.</p>
+</div>
+</main>
+<script>
+// [symbol, name, market cap, open, high, low, previous close, close]
+const DATA=[
+["KHAN","Хаан банк",4747987634000,2485,2487,2465,2483,2470],
+["TTL","Таван толгой",3149378960000,59800,60100,59800,59800,59900],
+["XAC","Хас банк",1490782423340,1420,1425,1416,1420,1422],
+["APU","АПУ",1133353353945,1080,1089,1054,1065,1068],
+["GLMT","Голомт банк",1001117744828,1233,1254,1233,1238,1244],
+["INV","Инвескор ББСБ",703005398944,945,947,928.3,928.13,930],
+["TDB","Худалдаа хөгжлийн банк",610753188890,12080,12500,11850,12070,12300],
+["SBM","Төрийн банк",482997334747,639.97,644.9,638.02,639.65,640],
+["CUMN","Премиум Нэксус",304636499295,273.4,273.49,273,273.4,273.37],
+["GOV","Говь",228806986727,299,300,295,293.3,298.36],
+["SUU","Сүү",208662090967,610,610,609,608.11,609.99],
+["AARD","Ард санхүүгийн нэгдэл",166232140400,6555,6790,6555,6800,6765],
+["MSE","Монголын хөрөнгийн бирж",145305682771,414.81,414.83,412,414.61,414.45],
+["LEND","ЛэндМН ББСБ",135011269740,180.95,180.95,179,182.62,180.24],
+["UID","Улсын их дэлгүүр",101967036033,3018,3018,2862,2903,2879],
+["QPAY","Инновэйшн инвестмент",101522633242,550,550,548,549.1,549.13],
+["TUM","Түмэн шувуут",98793644651,499.94,499.94,482,497.13,493.85],
+["MGLA","Эм Жи Эл Акуа",91715572480,280,280,280,280,280],
+["MLG","Монложистикс",70907854643,181,181,177,181,178.53],
+["MNDL","Мандал даатгал",55785716623,94.98,96,94.02,94.06,94.75],
+["ADB","ADB",0,102,109.9,102,109.99,109.18],
+["AIC","AIC",0,655.02,679.99,640,695.75,662.01],
+["BDS","BDSec",0,1469,1469,1469,1450,1469],
+["MFC","MFC",0,75.05,78,75.01,77.03,77.51],
+["MNP","MNP",0,553,570,553,579.99,570],
+["SEND","SEND",0,149,149,148,149,149],
+["TGI","TGI",0,822,835,814,821.28,815.7]];
+// [buy qty, buy price, sell qty, sell price]
+const ORD={KHAN:[183,2469,2470,2470],TTL:[17,59850,110,60100],XAC:[306,1421,640,1425],APU:[185,1063,17,1070],GLMT:[631,1240,1725,1251],INV:[199,928.3,31,930],TDB:[21,11830,137,11800],SBM:[360,639.71,4743,640],CUMN:[8,273.2,34072,273.49],GOV:[10,296,3380,299.9],SUU:[118,609,395,609.99],AARD:[15,6565,29,6770],MSE:[28,414,3390,414.82],LEND:[2,180,499,180.9],UID:[50,2862,484,3018],QPAY:[5,549,1998,549.98],TUM:[2585,491,5111,497],MGLA:[200,278,7843,280],MLG:[3500,178,49993,180],MNDL:[21,95.5,80781,96],ADB:[5,103.11,39,108.64],AIC:[1000,640.01,29,679.99],BDS:[520,1450,32,1469],MFC:[94,77.5,30785,78],MNP:[2000,555,6626,570],SEND:[1,148.03,31706,149],TGI:[9450,829,1250,840]};
+// Known closed days (Ulaanbaatar). Lunar-calendar holidays of 2027 are not included.
+const OFF=["2026-12-29","2027-01-01","2027-03-08","2027-06-01","2027-07-12","2027-07-13","2027-07-14","2027-07-15","2027-11-26","2027-12-29"];
+const UB=8*36e5,WD=["Ням","Даваа","Мягмар","Лхагва","Пүрэв","Баасан","Бямба"];
+function market(now=Date.now()){
+  const u=new Date(now+UB),iso=d=>d.toISOString().slice(0,10),work=d=>d.getUTCDay()%6!==0&&!OFF.includes(iso(d)),min=u.getUTCHours()*60+u.getUTCMinutes();
+  let state="closed";
+  if(work(u)){if(min>=580&&min<600)state="auction";else if(min>=600&&min<780)state="open";else if(min>=780&&min<785)state="closing"}
+  const d=new Date(u);d.setUTCHours(10,0,0,0);
+  while(d<=u||!work(d))d.setUTCDate(d.getUTCDate()+1);
+  return {state,next:new Date(d.getTime()-UB),day:d}
+}
+const LABEL={open:"Арилжаа явагдаж байна",auction:"Нээлтийн дуудлага худалдаа (захиалга өгч болно)",closing:"Хаалтын ханш тогтоож байна",closed:"Арилжаа хаалттай"};
+function status(){
+  const m=market(),left=Math.max(0,Math.floor((m.next-Date.now())/6e4)),h=Math.floor(left/60),t=m.next.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}),p=n=>String(n).padStart(2,"0");
+  $("state").textContent=(m.state==="open"?"● ":"○ ")+LABEL[m.state];
+  $("next").textContent="Дараагийн нээлт: "+p(m.day.getUTCMonth()+1)+"/"+p(m.day.getUTCDate())+" "+WD[m.day.getUTCDay()]+" 10:00 (УБ) · таны цагаар "+t;
+  $("left").textContent=h+" цаг "+left%60+" минутын дараа · захиалга 09:40-өөс";
+  document.querySelectorAll(".st").forEach(e=>e.textContent=m.state==="closed"?"Одоо арилжихгүй":m.state==="open"?"Арилжиж болно":"Дуудлага худалдааны үе");
+}
+const KEY="mse10.v1",$=i=>document.getElementById(i);
+const def=()=>({list:DATA.slice(0,10).map(d=>d[0]),own:{}});
+let S=def();
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.list))S={list:s.list,own:s.own||{}}}catch(e){}
+const find=c=>S.own[c]||DATA.find(d=>d[0]===c);
+const num=n=>n.toLocaleString("en-US",{maximumFractionDigits:2});
+const cap=n=>n>=1e12?(n/1e12).toFixed(2)+" их наяд":(n/1e9).toFixed(0)+" тэрбум";
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+function draw(){
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  $("list").replaceChildren(...S.list.filter(find).map((c,k)=>{
+    const d=find(c),own=!!S.own[c],[sym,n]=d,m=own?d[3]:d[2],close=own?d[2]:d[7],li=el("li"),i=el("div","i"),a=el("a",null,sym),pr=el("div","p",num(close)+"₮"),x=el("button","x","×");
+    a.href="#"+sym;a.onclick=e=>e.preventDefault();
+    i.append(a,el("div",null,n));
+    if(own)pr.append(el("div",null,"гараар"));
+    else{const q=(close-d[6])/d[6]*100,row=el("div");
+      row.append(el("div",q>0?"up":q<0?"dn":null,(q>0?"▲ +":q<0?"▼ ":"")+q.toFixed(2)+"%"));pr.append(row)}
+    x.setAttribute("aria-label",sym+" хасах");
+    x.onclick=()=>{S.list=S.list.filter(v=>v!==c);delete S.own[c];draw()};
+    li.append(el("span","n",k+1),i,pr,x);
+    if(!own){const g=el("div","g");
+      for(const [t,v] of [["Нээлт",num(d[3])],["Хаалт",num(close)],["Дээд",num(d[4])],["Доод",num(d[5])],["Өмнөх",num(d[6])],["Үнэлгээ",m?cap(m):"—"]]){
+        const sp=el("span",null,t);sp.append(el("b",null,v));g.append(sp)}
+      li.append(g);
+      const [bq,bp,aq,ap]=ORD[c],share=bq/(bq+aq)*100,box=el("div","o"),top=el("div"),bar=el("div","bar"),fill=el("i"),row=el("div");
+      top.append(el("span",null,"Захиалгын харьцаа"),el("span","st"));
+      fill.style.width=share+"%";bar.append(fill);
+      row.append(el("span",null,"Авах "+num(bq)+" × "+num(bp)),el("span",null,"Зарах "+num(aq)+" × "+num(ap)));
+      box.append(top,bar,row);li.append(box)}
+    li.onclick=e=>{if(!e.target.closest("button"))openDetail(c)};
+    return li}));
+  const rest=DATA.filter(d=>!S.list.includes(d[0]));
+  $("pick").replaceChildren(...rest.map(d=>new Option(d[0]+" — "+d[1],d[0])));
+  $("pick").disabled=$("add").disabled=!rest.length;
+  status();
+}
+$("add").onclick=()=>{const c=$("pick").value;if(c){S.list.push(c);draw()}};
+$("own").onsubmit=e=>{e.preventDefault();
+  const c=$("sym").value.trim().toUpperCase(),p=Number($("price").value.replace(/[,\s]/g,""));
+  if(!c||!(p>0)){$("price").setCustomValidity("Зөв тоо оруулна уу");$("price").reportValidity();return}
+  if(!DATA.some(d=>d[0]===c))S.own[c]=[c,$("name").value.trim()||c,p,0];
+  if(!S.list.includes(c))S.list.push(c);
+  e.target.reset();draw()};
+$("price").oninput=()=>$("price").setCustomValidity("");
+$("reset").onclick=()=>{S=def();draw()};
+// Daily closes: {SYM:[[yyyymmdd,close],...]}
+const RANGES=[["d","1 өдөр"],["w","7 хоног"],["m","Сар"],["y","Жил"],["a","Бүгд"]];
+const GAP_A=20261014,GAP_B=20261123;
+let HIST=null,failed=false,cur=null,range="m",homeY=0;
+const ymd=n=>{const t=String(n);return t.slice(0,4)+"."+t.slice(4,6)+"."+t.slice(6)};
+const stamp=n=>Date.UTC(Math.floor(n/1e4),Math.floor(n/100)%100-1,n%100);
+const back=(n,days,months=0)=>{const d=new Date(stamp(n));d.setUTCDate(d.getUTCDate()-days);d.setUTCMonth(d.getUTCMonth()-months);return +d.toISOString().slice(0,10).replace(/-/g,"")};
+// Points for a range. A jump over 60% up or 40% down is treated as a split: older prices are not comparable.
+function series(all,r){
+  let cut=0;
+  for(let i=1;i<all.length;i++){const q=all[i][1]/all[i-1][1];if(q<.6||q>1.6)cut=i}
+  const h=all.slice(cut),last=h[h.length-1][0];
+  const from=r==="w"?back(last,7):r==="m"?back(last,0,1):r==="y"?back(last,0,12):0;
+  let start=0;
+  while(start<h.length-1&&h[start][0]<from)start++;
+  // the base of the change is the last close on or before the start date
+  if(r!=="a"&&start>0&&h[start][0]>from&&!(h[start-1][0]<=GAP_A&&h[start][0]>=GAP_B))start--;
+  const p=h.slice(start),wanted=r==="a"?0:from;
+  return {p,split:cut&&(r==="a"||all[cut][0]>wanted)?all[cut][0]:0,short:r!=="a"&&p[0][0]>from}
+}
+const NS="http://www.w3.org/2000/svg";
+function sv(tag,attr,text){const e=document.createElementNS(NS,tag);for(const k in attr)e.setAttribute(k,attr[k]);if(text!=null)e.textContent=text;return e}
+function plot(pts,labels,isTime){
+  const W=340,H=220,L=8,R=8,T=22,B=24,vals=pts.map(p=>p[1]);
+  let lo=Math.min(...vals),hi=Math.max(...vals);
+  if(lo===hi){lo*=.99;hi*=1.01}
+  const x0=isTime?stamp(pts[0][0]):0,x1=isTime?stamp(pts[pts.length-1][0]):pts.length-1;
+  const X=i=>L+(W-L-R)*(x1===x0?.5:((isTime?stamp(pts[i][0]):i)-x0)/(x1-x0));
+  const Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+  const svg=$("chart"),kids=[];
+  for(const v of [hi,(hi+lo)/2,lo]){
+    kids.push(sv("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:"#333"}),sv("text",{x:W-R,y:Y(v)-4,"text-anchor":"end"},num(v)))}
+  let d="",gap=false;
+  pts.forEach((p,i)=>{const br=isTime&&i&&pts[i-1][0]<=GAP_A&&p[0]>=GAP_B;if(br)gap=true;
+    d+=(!i||br?"M":"L")+X(i).toFixed(1)+" "+Y(p[1]).toFixed(1)});
+  kids.push(sv("path",{d,fill:"none",stroke:"#fff","stroke-width":pts.length>300?1.2:2,"stroke-linejoin":"round"}));
+  if(pts.length<40)pts.forEach((p,i)=>kids.push(sv("circle",{cx:X(i),cy:Y(p[1]),r:2.5,fill:"#fff"})));
+  kids.push(sv("text",{x:L,y:H-6},labels[0]),sv("text",{x:W-R,y:H-6,"text-anchor":"end"},labels[1]));
+  const cross=sv("line",{y1:T,y2:H-B,stroke:"#888",visibility:"hidden"}),tip=sv("text",{x:L,y:12});
+  tip.style.fill="#fff";kids.push(cross,tip);
+  svg.replaceChildren(...kids);
+  svg.onpointerdown=svg.onpointermove=e=>{const b=svg.getBoundingClientRect(),px=(e.clientX-b.left)*W/b.width;
+    let k=0;pts.forEach((_,i)=>{if(Math.abs(X(i)-px)<Math.abs(X(k)-px))k=i});
+    cross.setAttribute("x1",X(k));cross.setAttribute("x2",X(k));cross.setAttribute("visibility","visible");
+    tip.textContent=(isTime?ymd(pts[k][0]):pts[k][0])+" · "+num(pts[k][1])+"₮"};
+  return gap
+}
+function render(){
+  if(!cur)return;
+  [...$("rg").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.r===range));
+  const all=HIST&&!S.own[cur]&&HIST[cur],d=S.own[cur]?null:DATA.find(v=>v[0]===cur);
+  const say=(chg,per,info)=>{$("chg").textContent=chg;$("per").textContent=per;$("info").textContent=info};
+  const clear=()=>$("chart").replaceChildren();
+  const pct=(a,b)=>{const q=(b-a)/a*100;return (q>0?"▲ +":q<0?"▼ ":"")+q.toFixed(2)+"% · "+(b>a?"+":"")+num(Math.round((b-a)*100)/100)+"₮"};
+  if(range==="d"&&d){
+    plot([["Өмнөх хаалт",d[6]],["Нээлт",d[3]],["Хаалт",d[7]]],["Өмнөх хаалт → Нээлт","Хаалт"],false);
+    say(pct(d[6],d[7]),"2026.12.23","Дээд "+num(d[4])+"₮ · Доод "+num(d[5])+"₮. Цаг минутын мэдээлэл байхгүй тул 3 цэгээр харуулав.");
+    return}
+  if(!all){clear();say("",HIST||failed||S.own[cur]||!d?"Энэ хувьцааны түүхэн мэдээлэл алга.":"Ачаалж байна…",failed?"График татаж чадсангүй. Дахин нээж үзнэ үү.":"");return}
+  const {p,split,short}=series(all,range),a=p[0],b=p[p.length-1];
+  const gap=plot(p,[ymd(a[0]),ymd(b[0])],true);
+  const notes=[];
+  if(split)notes.push(ymd(split)+"-нд ханш огцом өөрчлөгдсөн (хувьцаа хуваагдсан байж болзошгүй) тул өмнөх үеийг харуулаагүй.");
+  else if(short)notes.push("Бүтэн хугацааны мэдээлэл байхгүй.");
+  if(gap)notes.push("2026.10.14–11.22-ны мэдээлэл дутуу тул зураас тасарсан.");
+  if(p.length<2)say(num(b[1])+"₮",ymd(b[0]),notes.join(" "));
+  else say(pct(a[1],b[1]),ymd(a[0])+" – "+ymd(b[0])+" · дээд "+num(Math.max(...p.map(v=>v[1])))+" · доод "+num(Math.min(...p.map(v=>v[1])))+" (хаалтаар)",notes.join(" ")+" График дээр хүрч тухайн өдрийн ханшийг харна.")
+}
+function openDetail(c){
+  const d=find(c);cur=c;homeY=window.scrollY;
+  $("dt").textContent=c+" · "+num(S.own[c]?d[2]:d[7])+"₮";$("dn").textContent=d[1];
+  $("home").hidden=true;$("detail").hidden=false;window.scrollTo(0,0);render()
+}
+$("back").onclick=()=>{cur=null;$("detail").hidden=true;$("home").hidden=false;window.scrollTo(0,homeY)};
+$("rg").replaceChildren(...RANGES.map(([r,t])=>{const b=el("button",null,t);b.dataset.r=r;b.onclick=()=>{range=r;render()};return b}));
+fetch("hist.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{HIST=j;render()}).catch(()=>{failed=true;render()});
+// Screen lock with the phone's own Face ID / Touch ID (WebAuthn). The face never reaches this page.
+const LOCK="mse10.lock",rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+let lockId=null;
+try{lockId=localStorage.getItem(LOCK)}catch(e){}
+const label=()=>$("faceid").textContent=lockId?"Face ID хамгаалалт унтраах":"Face ID хамгаалалт асаах";
+const lock=on=>{$("lock").hidden=!on;document.body.classList.toggle("locked",on);$("lmsg").textContent=""};
+async function verify(){
+  const r=await navigator.credentials.get({publicKey:{challenge:rnd(32),userVerification:"required",timeout:60000,
+    allowCredentials:[{type:"public-key",id:unb64(lockId)}]}});
+  if(!(new Uint8Array(r.response.authenticatorData)[32]&4))throw new Error("not verified");
+}
+$("unlock").onclick=async()=>{try{await verify();lock(false)}catch(e){$("lmsg").textContent="Таньж чадсангүй. Дахин дарна уу."}};
+$("faceid").onclick=async()=>{
+  const msg=t=>$("fmsg").textContent=t;
+  try{
+    if(lockId){await verify();localStorage.removeItem(LOCK);lockId=null;msg("Хамгаалалт унтарлаа.")}
+    else{
+      const c=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:"МХБ Топ 10"},
+        user:{id:rnd(16),name:"mse-top10",displayName:"МХБ Топ 10"},
+        pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
+        authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required"},timeout:60000}});
+      const id=b64(c.rawId);localStorage.setItem(LOCK,id);lockId=id;msg("Хамгаалалт асаалттай. Дараагийн удаа нээхэд Face ID асууна.")}
+  }catch(e){msg(window.top!==window?"Энэ цонхонд Face ID ажиллахгүй. Апп-аа GitHub Pages дээр байрлуулаад асаана уу.":"Амжилтгүй. Утасны Face ID, iCloud Keychain асаалттай эсэхийг шалгана уу.")}
+  label()};
+let away=0;
+document.addEventListener("visibilitychange",()=>{if(document.hidden)away=Date.now();else if(lockId&&away&&Date.now()-away>30000)lock(true)});
+label();
+if(lockId)lock(true);
+draw();
+setInterval(status,15000);
+</script>
+</body>
+</html>
