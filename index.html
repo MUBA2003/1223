@@ -338,8 +338,10 @@ $("faceid").onclick=async()=>{
       const id=b64(c.rawId);localStorage.setItem(LOCK,id);lockId=id;msg("Хамгаалалт асаалттай. Дараагийн удаа нээхэд Face ID асууна.")}
   }catch(e){msg(window.top!==window?"Энэ цонхонд Face ID ажиллахгүй. Апп-аа GitHub Pages дээр байрлуулаад асаана уу.":"Амжилтгүй. Утасны Face ID, iCloud Keychain асаалттай эсэхийг шалгана уу.")}
   label()};
-let away=0;
-document.addEventListener("visibilitychange",()=>{if(document.hidden)away=Date.now();else if(lockId&&away&&Date.now()-away>30000)lock(true)});
+// lock the moment the app is left, so it asks again on every return
+const relock=()=>{if(lockId)lock(true)};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)relock()});
+addEventListener("pagehide",relock);
 label();
 if(lockId)lock(true);
 draw();
